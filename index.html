@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feliz Aniversário 💜</title>
+
+<!-- Fontes Google -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Courgette&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --main-purple: #9b5de5;
+  --soft-purple: #f0a6f3;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Roboto', sans-serif;
+  background: linear-gradient(to bottom, #000000, #1a0033);
+  color: var(--soft-purple);
+  overflow-x: hidden;
+  text-align: center;
+}
+
+.hearts {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.heart {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(45deg, #9b5de5, #f0a6f3);
+  clip-path: polygon(50% 0%, 100% 35%, 75% 100%, 50% 75%, 25% 100%, 0% 35%);
+  animation: float 8s infinite;
+  opacity: 0.8;
+}
+
+@keyframes float {
+  0% { transform: translateY(100vh) scale(1); opacity: 0.8; }
+  100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+}
+
+/* Player menor */
+.player-card {
+  background: #2b1a3c;
+  border: 1px solid var(--main-purple);
+  border-radius: 10px;
+  padding: 6px;
+  width: 80%;
+  max-width: 250px;
+  margin: 15px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #fff;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+  transition: opacity 0.5s;
+}
+.player-card.hidden { opacity: 0; pointer-events: none; }
+
+.player-card .top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cover { width: 40px; height: 40px; border-radius: 6px; }
+.info { flex: 1; }
+.title { font-size: 12px; font-weight: 500; }
+.artist { font-size: 10px; color: var(--soft-purple); }
+.controls { display: flex; justify-content: center; align-items: center; margin-top: 2px; }
+
+.btn {
+  background: linear-gradient(135deg, #9b5de5, #f0a6f3);
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.5);
+}
+.btn:hover { filter: brightness(1.2); }
+.btn img { width: 16px; height: 16px; }
+
+.progress-container { width: 100%; height: 4px; background: #404040; border-radius: 3px; cursor: pointer; margin-top: 2px; }
+.progress { height: 100%; width: 0; background: var(--main-purple); border-radius: 3px; }
+
+/* Carrossel */
+.carousel {
+  width: 95%;
+  max-width: 450px;
+  margin: 30px auto;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 9 / 16;
+  transition: opacity 0.5s;
+}
+
+.polaroid {
+  background: #2b1a3c;
+  padding: 5px 5px 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  border-radius: 6px;
+  width: 90%;
+  height: auto;
+  max-height: 95%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.polaroid.active { opacity: 1; }
+
+.polaroid img {
+  width: 95%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+  display: block;
+}
+
+/* Contador */
+.counter-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 15px 0;
+}
+.counter-boxes {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0 1rem;
+}
+.time-box {
+  background-color: #2b1a3c;
+  border: 2px solid var(--main-purple);
+  border-radius: 8px;
+  padding: 0.3rem;
+  min-width: 50px;
+  flex: 1 1 60px;
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--soft-purple);
+}
+
+.date-heart {
+  margin-top: 0.5rem;
+  font-size: 1rem;
+  color: var(--main-purple);
+}
+.date-heart span { font-size: 1.2em; }
+
+h1 {
+  font-family: 'Courgette', cursive;
+  font-size: clamp(3rem, 8vw, 5rem);
+  color: var(--main-purple);
+  margin: 1rem 0 0.5rem;
+}
+
+/* Romantic Text */
+.romantic-text {
+  font-family: 'Courgette', cursive;
+  text-align: justify;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+  font-size: clamp(1rem, 2.5vw, 1.2rem);
+  max-width: 800px;
+  color: var(--soft-purple);
+  line-height: 1.8;
+}
+
+.romantic-text p {
+  text-indent: 1.2rem;
+  margin-bottom: 1.5rem;
+  position: relative;
+}
+
+.romantic-text p::before {
+  content: "💕";
+  position: absolute;
+  left: -1.5rem;
+  top: 0;
+  display: inline-block;
+  animation: pulse 2s infinite;
+}
+
+/* Pulse animation for hearts */
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.3); opacity: 1; }
+}
+
+.romantic-text .intro,
+.romantic-text .outro {
+  text-align: center;
+  font-weight: bold;
+  font-size: clamp(1.2rem, 3vw, 1.4rem);
+  color: var(--main-purple);
+  margin: 1rem 0;
+}
+
+.eu-te-amo {
+  font-family: 'Courgette', cursive;
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  color: var(--soft-purple);
+  margin: 15px 0 10px;
+  font-weight: bold;
+}
+
+/* Responsividade */
+@media (max-width: 600px) {
+  .romantic-text {
+    font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+    padding: 0 0.8rem;
+    line-height: 1.7;
+  }
+  .romantic-text p {
+    text-indent: 1rem;
+  }
+  .romantic-text p::before {
+    left: -1.2rem;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="hearts" id="hearts"></div>
+
+<!-- Player -->
+<div class="player-card hidden-on-scroll" id="playerCard">
+  <div class="top">
+    <img src="assets/cover1.jpg" alt="Capa" class="cover">
+    <div class="info">
+      <div class="title">Tudo Que Você Quiser</div>
+      <div class="artist">Luan Santana</div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="playBtn">
+        <img src="assets/play_white.png" alt="Play" id="playIcon">
+      </button>
+    </div>
+  </div>
+  <div class="progress-container" id="progressContainer">
+    <div class="progress" id="progress"></div>
+  </div>
+  <audio id="audio" src="assets/track1.mp3"></audio>
+</div>
+
+<!-- Carrossel -->
+<header class="hidden-on-scroll" id="carouselContainer">
+  <div class="carousel" id="carousel">
+    <div class="polaroid active"><img src="./img/foto1.jpg" alt="Foto 1" /></div>
+    <div class="polaroid"><img src="./img/foto2.jpg" alt="Foto 2" /></div>
+    <div class="polaroid"><img src="./img/foto3.jpg" alt="Foto 3" /></div>
+    <div class="polaroid"><img src="./img/foto4.jpg" alt="Foto 4" /></div>
+    <div class="polaroid"><img src="./img/foto5.jpg" alt="Foto 5" /></div>
+    <div class="polaroid"><img src="./img/foto6.jpg" alt="Foto 6" /></div>
+    <div class="polaroid"><img src="./img/foto7.jpg" alt="Foto 7" /></div>
+    <div class="polaroid"><img src="./img/foto8.jpg" alt="Foto 8" /></div>
+    <div class="polaroid"><img src="./img/foto9.jpg" alt="Foto 9" /></div>
+    <div class="polaroid"><img src="./img/foto10.jpg" alt="Foto 10" /></div>
+    <div class="polaroid"><img src="./img/foto11.jpg" alt="Foto 11" /></div>
+  </div>
+</header>
+
+<div class="eu-te-amo">Eu Te Amo há:</div>
+
+<div class="counter-section">
+  <div class="counter-boxes" id="counter-boxes"></div>
+  <div class="date-heart">
+    <span>💍</span> 17/05/2024 <span>💍</span>
+  </div>
+</div>
+
+<h1>Feliz Aniversário</h1>
+
+<div class="romantic-text">
+  <div class="intro">Para a princesa mais linda de todas!</div>
+
+  <p>Hoje é um dia muito especial, o dia em que a minha princesa completa 18 anos 🎉🥳❤️. Cada dia mais perto de virar minha veia do krai igual no trote 🤣. Que marco incrível, meu amor! Finalmente você entrou oficialmente na maioridade! 🫶🏻</p>
+
+  <p>Eu não consigo explicar com palavras nem 1% do quanto sou grato por ter você em minha vida. Depois que começamos a namorar, minha vida mudou completamente ❤️. Você é a minha primeira namorada (e última, lógico 😅). Não só isso: você também é a minha parceira, minha melhor amiga, minha companheira, meu porto seguro, a pessoa que eu tenho certeza que sempre vai estar ao meu lado me apoiando, independente da situação. Sem dúvidas, você é a pessoa mais incrível que eu conheço. Agradeço todos os dias por Papai do Céu colocar você na minha vida ❤️.</p>
+
+  <p>Cada momento ao seu lado é único; cada simples risada, cada conversa boba, cada abraço seu faz com que eu me apaixone cada vez mais por ti! ❤️😍 Esses anos ao seu lado foram incríveis. A gente aprendeu tanta coisa um com o outro, crescemos e evoluímos como casal, vivemos tantas coisas que parece que estamos juntos há décadas. Obrigado por estar comigo em todos os momentos — nos bons e nos ruins, das risadas às lágrimas, dos nossos momentos “mais velhos”, como nos dates 😋, até os momentos de nerds assistindo Naruto 😅🥰.</p>
+
+  <p>Antes que eu me esqueça: muito obrigado por me aguentar todo santo dia (sei que às vezes sou difícil, até mesmo teimoso, mas saiba que é meu jeitinho de te amar ❤️). Obrigado por sempre cuidar de mim, por sempre ser o que me sustenta nos momentos difíceis. OBRIGADO POR SER VOCÊ! ❤️🥹</p>
+
+  <p>Que honra comemorar esse momento ao seu lado 🥰🎉🥳. Hoje você chega ao tão sonhado dezoitão 🔞, cheia de sonhos e planos, e eu quero te contar um spoiler: “Eu estarei contigo em todos eles, estarei ao seu lado a cada passo que você der. Nos seus desafios, nas suas conquistas, nos momentos felizes e… felizes (não vai ter tristeza 😘, até porque você namora comigo, né, bobinha 😉). Sempre vou estar lá, te apoiando, te amando e te lembrando a mulher incrível que você é! 🫶🏻❤️</p>
+
+  <p>Sei que às vezes não posso te dar tudo o que você merece (materialmente) — em breve isso vai mudar 😋❤️ —, mas pode ter certeza que sempre irei recompensar te dando todo o meu amor. E não duvide do tamanho dele: ele é infinito e único.</p>
+
+  <p>Eu quase não falo, né? Então vou relembrar: eu amo você por completo. Amo seu jeitinho único, seu sorriso LINDO, os olhinhos brilhantes que você me olha todo dia, seu abraço calmo, seu beijo doce, sua voz que me acalma, seu carinho… suas doidices, que são meu ponto fraco 🫶🏻❤️. Amo a pessoa inexplicável que você é, a mulher que está se tornando. Você é e sempre será a minha princesa, minha eterna veinha, meu amoreco, minha Doda, minha futura noiva e o meu eterno amor! 🥰❤️🫶🏻</p>
+
+  <p>Então, aproveita MUITÃO o seu dia, porque ele é todinho SEU — mas é claro, né (aproveita comigo bb, de todas as formas possíveis ❤️😋🫦🎉) — e que essa data se repita muitas vezes ao meu lado!</p>
+
+  <p>FELIZ 18tão, meu amor, minha vida, minha princesa, MEU TUDO! Eu te amo muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito, muito mesmo ❤️🫶🏻. Obrigado por ser VOCÊ, por me fazer feliz todos os dias e por me permitir te amar assim!</p>
+
+  <p>Com amor, <br>Janjo! ❤️</p>
+
+  <div class="outro">Amo te amar, minha Princesa.<br>Feliz Aniversário! 💜</div>
+</div>
+
+<script>
+  // Carrossel
+  const polaroids = document.querySelectorAll('.carousel .polaroid');
+  let current = 0;
+  setInterval(() => {
+    polaroids[current].classList.remove('active');
+    current = (current + 1) % polaroids.length;
+    polaroids[current].classList.add('active');
+  }, 3000);
+
+  // Contador
+  const startDate = new Date('2024-05-17T00:00:00');
+  const container = document.getElementById('counter-boxes');
+
+  function updateCounter() {
+    const now = new Date();
+    let diff = now - startDate;
+    let seconds = Math.floor(diff / 1000);
+    let minutes = Math.floor(seconds / 60);
+    let hours = Math.floor(minutes / 60);
+    let days = Math.floor(hours / 24);
+    let months = Math.floor(days / 30.44);
+    let years = Math.floor(months / 12);
+    months = months % 12;
+    days = Math.floor(days % 30.44);
+    hours = hours % 24;
+    minutes = minutes % 60;
+    seconds = seconds % 60;
+
+    container.innerHTML = `
+      <div class="time-box"><strong>${years}</strong><br>anos</div>
+      <div class="time-box"><strong>${months}</strong><br>meses</div>
+      <div class="time-box"><strong>${days}</strong><br>dias</div>
+      <div class="time-box"><strong>${hours}</strong><br>horas</div>
+      <div class="time-box"><strong>${minutes}</strong><br>minutos</div>
+      <div class="time-box"><strong>${seconds}</strong><br>segundos</div>
+    `;
+  }
+
+  setInterval(updateCounter, 1000);
+  updateCounter();
+
+  // Corações flutuantes
+  const heartsContainer = document.getElementById('hearts');
+  function createHeart() {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.style.left = Math.random() * 100 + 'vw';
+    heart.style.animationDuration = (5 + Math.random() * 5) + 's';
+    heartsContainer.appendChild(heart);
+    setTimeout(() => heartsContainer.removeChild(heart), 10000);
+  }
+  setInterval(createHeart, 300);
+
+  // Player
+  const playBtn = document.getElementById("playBtn");
+  const audio = document.getElementById("audio");
+  const playIcon = document.getElementById("playIcon");
+  const progress = document.getElementById("progress");
+  const progressContainer = document.getElementById("progressContainer");
+
+  audio.volume = 0.50;
+
+  let isPlaying = false;
+
+  playBtn.addEventListener("click", () => {
+    if (isPlaying) {
+      audio.pause();
+      playIcon.src = "assets/play_white.png";
+    } else {
+      audio.play();
+      playIcon.src = "assets/pause_white.png";
+    }
+    isPlaying = !isPlaying;
+  });
+
+  audio.addEventListener("timeupdate", () => {
+    const progressPercent = (audio.currentTime / audio.duration) * 100;
+    progress.style.width = progressPercent + "%";
+  });
+
+  progressContainer.addEventListener("click", (e) => {
+    const width = progressContainer.clientWidth;
+    const clickX = e.offsetX;
+    const duration = audio.duration;
+    audio.currentTime = (clickX / width) * duration;
+  });
+
+  // Scroll fade
+  const playerCard = document.getElementById('playerCard');
+  const carouselContainer = document.getElementById('carouselContainer');
+
+  window.addEventListener('scroll', () => {
+    const scrollY = window.scrollY;
+    if(scrollY > 50){
+      playerCard.classList.add('hidden');
+      carouselContainer.classList.add('hidden');
+    } else {
+      playerCard.classList.remove('hidden');
+      carouselContainer.classList.remove('hidden');
+    }
+  });
+</script>
+</body>
+</html>
